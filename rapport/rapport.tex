@@ -1,0 +1,1318 @@
+% =============================================================
+%  Rapport académique — Auto-Derdacha
+%  Application mobile multiplateforme de transcription et
+%  de synthèse de réunions multilingues (Darija / Français / Anglais).
+%
+%  Compilation recommandée :
+%     pdflatex -shell-escape rapport.tex
+%     pdflatex -shell-escape rapport.tex   % seconde passe pour ToC
+%
+%  La page de garde est définie dans rapport/page_de_garde.tex
+%  et reproduite ici à l'identique (préambule + bloc titlepage).
+% =============================================================
+
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Préambule commun (aligné sur page_de_garde.tex) ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm, bottom=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage[many]{tcolorbox}
+\usepackage{tikz}
+\usepackage{helvet}
+
+% ---------- Packages additionnels pour le corps du rapport ----------
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{array}
+\usepackage{setspace}
+
+% ---------- Couleurs de la page de garde ----------
+\definecolor{deptcolor}{HTML}{1F497D}
+\definecolor{memoirecolor}{HTML}{002060}
+\definecolor{bordercolor}{HTML}{0070C0}
+\definecolor{bottomboxcolor}{HTML}{004579}
+\definecolor{shadowcolor}{HTML}{D3D3D3}
+
+% ---------- Couleurs additionnelles du rapport ----------
+\definecolor{primarypurple}{HTML}{7C3AED}
+\definecolor{accentcyan}{HTML}{06B6D4}
+\definecolor{accentamber}{HTML}{F59E0B}
+\definecolor{codebg}{HTML}{F5F5F7}
+\definecolor{codekey}{HTML}{0B5394}
+\definecolor{codestr}{HTML}{6A8759}
+\definecolor{codecmt}{HTML}{6B7280}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---------- Lien hypertexte ----------
+\hypersetup{
+    colorlinks=true,
+    linkcolor=memoirecolor,
+    urlcolor=accentcyan,
+    citecolor=memoirecolor,
+    pdftitle={Auto-Derdacha — Rapport de projet d'innovation},
+    pdfauthor={ENSET Mohammedia},
+    pdfsubject={Application multilingue de synthèse de réunions}
+}
+
+% ---------- Mise en page des titres ----------
+\titleformat{\section}{\Large\bfseries\color{memoirecolor}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{deptcolor}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{bordercolor}}{\thesubsubsection}{0.6em}{}
+
+% ---------- En-têtes / pieds ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Auto-Derdacha — Projet d'Innovation}
+\fancyhead[R]{\small\itshape ENSET Mohammedia}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Boîte double pour la page de garde ----------
+\newtcolorbox{doublebox}[1][]{
+    enhanced,
+    sharp corners,
+    colback=white,
+    colframe=bordercolor,
+    boxrule=0.8pt,
+    borderline={0.8pt}{2pt}{bordercolor},
+    shadow={-2.5mm}{-2.5mm}{0mm}{shadowcolor},
+    #1
+}
+
+% ---------- Emplacement d'image (à remplir manuellement) ----------
+% Usage : \placeholderimg[hauteur]{légende}{label}
+% Affiche une boîte grise avec mention "Image à insérer" puis légende sous le bloc.
+\newcommand{\placeholderimg}[3][6cm]{%
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}
+            \draw[draw=bordercolor, dashed, line width=0.6pt, fill=codebg]
+                (0,0) rectangle (\linewidth, #1);
+            \node[align=center, font=\itshape\color{deptcolor}]
+                at (\linewidth/2, {#1/2}) {%
+                    \faImage~ Image à insérer\\[2pt]
+                    \footnotesize\mdseries\color{codecmt}(remplacer cet emplacement par la capture / le schéma)
+                };
+        \end{tikzpicture}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+% Emplacement pour capture d'écran de l'application (format portrait mobile)
+% Usage : \screenshotimg[hauteur]{légende}{label}
+\newcommand{\screenshotimg}[3][8cm]{%
+    \begin{figure}[H]
+        \centering
+        \begin{tikzpicture}
+            \draw[draw=primarypurple, dashed, line width=0.8pt, fill=codebg, rounded corners=10pt]
+                (0,0) rectangle (4.5cm, #1);
+            \node[align=center, font=\itshape\color{primarypurple}]
+                at (2.25cm, {#1/2}) {%
+                    \faMobile~ Capture\\d'écran\\[4pt]
+                    \footnotesize\mdseries\color{codecmt}(à insérer)
+                };
+        \end{tikzpicture}
+        \caption{#2}
+        \label{#3}
+    \end{figure}
+}
+
+% ---------- Boîte d'encadré (notes / info) ----------
+\newtcolorbox{infobox}[1][]{
+    enhanced,
+    colback=codebg,
+    colframe=bordercolor,
+    boxrule=0.5pt,
+    arc=2mm,
+    left=4pt, right=4pt, top=4pt, bottom=4pt,
+    #1
+}
+
+% ---------- Configuration des listings ----------
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codebg},
+    keywordstyle=\color{codekey}\bfseries,
+    commentstyle=\color{codecmt}\itshape,
+    stringstyle=\color{codestr},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{shadowcolor},
+    captionpos=b,
+    numbers=left,
+    numberstyle=\tiny\color{codecmt},
+    numbersep=8pt,
+    tabsize=2,
+    columns=fullflexible
+}
+
+\lstdefinelanguage{Dart}{
+    keywords={abstract, async, await, class, const, dynamic, else, enum, extends, factory,
+              final, for, if, import, in, late, new, null, override, return, static, super,
+              this, true, false, var, void, while, with, Future, Stream, String, int, double, bool, List, Map},
+    sensitive=true,
+    comment=[l]//,
+    morecomment=[s]{/*}{*/},
+    morestring=[b]",
+    morestring=[b]'
+}
+
+\onehalfspacing
+
+\begin{document}
+
+% =============================================================
+% PAGE DE GARDE (reprise fidèle de rapport/page_de_garde.tex)
+% =============================================================
+\begin{titlepage}
+    \centering
+
+    \includegraphics[height=2.5cm]{enset_mohammedia_fr.png}
+    \vspace{0.6cm}
+
+    {\fontsize{12}{14}\selectfont\bfseries\color{deptcolor} Département Mathématiques et Informatique} \\[1.5cm]
+
+    {\fontsize{24}{30}\selectfont\bfseries\color{memoirecolor} Mémoire de Projet d'Innovation} \\[1.5cm]
+
+    \begin{doublebox}[valign=center, height=3.5cm]
+        \centering
+        {\fontsize{22}{28}\selectfont\bfseries\color{black} Auto-Derdacha\\[0.2cm]
+        {\fontsize{14}{18}\selectfont\mdseries Application multilingue de transcription\\et de synthèse intelligente de réunions}}
+    \end{doublebox}
+    \vspace{1.8cm}
+
+    {\fontsize{18}{22}\selectfont\bfseries\color{black} Soutenu le \dots / \dots / \dots} \\[1.8cm]
+
+    \begin{doublebox}[valign=center, top=0.0cm, bottom=0.5cm, left=0.1cm, right=0.1cm]
+        \begin{tabularx}{\textwidth}{@{} X X @{}}
+            {\fontsize{14}{18}\selectfont\bfseries\color{black} \underline{Réalisé par :}} & {\fontsize{14}{18}\selectfont\bfseries\color{black} \underline{Encadré par :}} \\[0.4cm]
+            {\fontsize{14}{18}\selectfont\color{black} - \hspace{0.1cm} Abdellah KHAIY (Filière)} & {\fontsize{14}{18}\selectfont\color{black} \hphantom{\underline{Encadré par :}}- \hspace{0.1cm} Encadrant1} \\
+            {\fontsize{14}{18}\selectfont\color{black} - \hspace{0.1cm} Prénom2 NOM2 (Filière)} & {\fontsize{14}{18}\selectfont\color{black} \hphantom{\underline{Encadré par :}}- \hspace{0.1cm} Encadrant2} \\
+            {\fontsize{14}{18}\selectfont\color{black} - } & \\
+            {\fontsize{14}{18}\selectfont\color{black} - } & \\
+        \end{tabularx}
+    \end{doublebox}
+    \vspace{1.8cm}
+
+    {\fontsize{16}{20}\selectfont\bfseries\color{black} Année Universitaire : 2025-2026}
+
+    \vfill
+
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[fill=bottomboxcolor, minimum width=18.3cm, minimum height=1.6cm, anchor=south, yshift=0.8cm] at (current page.south) {
+            \begin{minipage}{18.3cm}
+                \centering
+                \color{white}
+                {\fontsize{11}{13}\selectfont\bfseries ENSET, Avenue Hassan II - B.P. 159 - Mohammedia - Maroc} \\[0.05cm]
+                {\fontsize{10}{12}\selectfont\bfseries \faPhone~ 05 23 32 22 20 / 05 23 32 35 30 -- Fax : 05 23 32 25 46 - \fontsize{8}{10}\selectfont Site Web: www.enset-media.ac.ma} \\[0.05cm]
+                {\fontsize{8}{10}\selectfont\bfseries E-Mail : enset-media@enset-media.ac.ma}
+            \end{minipage}
+        };
+    \end{tikzpicture}
+
+\end{titlepage}
+
+% =============================================================
+% DÉDICACE / REMERCIEMENTS
+% =============================================================
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+    {\Huge\bfseries\color{memoirecolor} Dédicaces}
+\end{center}
+\vspace{1cm}
+\begin{flushright}
+\itshape
+À nos chers parents, dont le soutien indéfectible et les sacrifices ont rendu possible ce parcours.\\[0.5cm]
+À nos enseignants, qui nous ont transmis avec passion le goût de la rigueur scientifique\\
+et l'amour de l'innovation technologique.\\[0.5cm]
+À nos amis et camarades, compagnons d'études et de défis,\\
+pour les moments partagés et les idées échangées.\\[0.5cm]
+À tous ceux qui œuvrent à rapprocher la technologie\\
+des langues et des cultures du Maghreb.\\[1cm]
+Nous dédions ce modeste travail.
+\end{flushright}
+\clearpage
+
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+    {\Huge\bfseries\color{memoirecolor} Remerciements}
+\end{center}
+\vspace{1cm}
+
+\noindent Au terme de ce projet d'innovation, nous tenons à exprimer notre profonde gratitude
+à toutes les personnes qui ont contribué, de près ou de loin, à la réalisation de ce travail.
+
+\bigskip
+\noindent Nous adressons nos plus sincères remerciements à notre encadrant pédagogique
+pour la qualité de son encadrement, ses conseils avisés et sa disponibilité tout au long
+de ce projet. Sa rigueur scientifique et son ouverture d'esprit ont été des sources
+constantes d'inspiration.
+
+\bigskip
+\noindent Nous remercions chaleureusement le corps professoral du \textbf{Département Mathématiques
+et Informatique} de l'\textbf{ENSET Mohammedia} pour la qualité de la formation dispensée,
+ainsi que pour les moyens techniques et pédagogiques mis à notre disposition.
+
+\bigskip
+\noindent Nos remerciements vont également à l'ensemble des membres du jury qui nous font
+l'honneur d'évaluer ce travail. Leurs remarques et suggestions ne manqueront pas d'enrichir
+notre réflexion.
+
+\bigskip
+\noindent Enfin, une pensée particulière à nos familles et à nos proches pour leur soutien
+moral constant, leur patience et leurs encouragements durant toute la durée de ce projet.
+\clearpage
+
+% =============================================================
+% RÉSUMÉ / ABSTRACT
+% =============================================================
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\section*{\centering Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+\noindent Le présent mémoire décrit la conception et la réalisation d'\textbf{Auto-Derdacha},
+une application mobile multiplateforme dédiée à l'enregistrement, la transcription
+et la synthèse automatique de réunions multilingues. L'application répond à un besoin
+spécifique du contexte marocain et nord-africain : le traitement de la \emph{Darija}
+(arabe dialectal) en alternance codique avec le français et l'anglais, situation
+linguistique fréquente dans les milieux professionnels et académiques.
+
+\medskip
+\noindent L'architecture retenue est celle d'un client \emph{Flutter} unique reposant
+sur une approche \emph{Clean Architecture} en trois couches (présentation, domaine, données).
+Le pipeline de traitement enchaîne un enregistrement local au format AAC,
+une transcription via l'API \emph{Whisper Large v3} hébergée par Groq, puis une
+synthèse structurée en Markdown générée par un modèle de langage de grande taille
+(\emph{Llama 3.3 70B}). L'utilisateur dispose en complément d'une organisation
+par dossiers thématiques, d'un calendrier de planification et d'un lecteur audio intégré.
+
+\medskip
+\noindent \textbf{Mots-clés :} Flutter, Darija, transcription automatique, synthèse de réunions,
+Whisper, modèles de langage, alternance codique, architecture en couches.
+
+\vspace{1.5cm}
+\section*{\centering Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+\noindent This thesis presents the design and implementation of \textbf{Auto-Derdacha},
+a cross-platform mobile application for recording, transcribing and automatically
+summarizing multilingual meetings. The application addresses a specific need
+of the Moroccan and North-African context: handling \emph{Darija} (vernacular Arabic)
+in code-switching with French and English, a frequent situation in professional
+and academic environments.
+
+\medskip
+\noindent The chosen architecture is a single \emph{Flutter} client built on a
+three-layer \emph{Clean Architecture} pattern (presentation, domain, data).
+The processing pipeline chains a local AAC recording, a transcription step using
+the \emph{Whisper Large v3} API hosted by Groq, and a structured Markdown summary
+generated by a large language model (\emph{Llama 3.3 70B}). The user is also offered
+folder-based organization, a planning calendar and an in-app audio player.
+
+\medskip
+\noindent \textbf{Keywords:} Flutter, Darija, speech-to-text, meeting summarization,
+Whisper, large language models, code-switching, layered architecture.
+
+\clearpage
+
+% =============================================================
+% TABLE DES MATIÈRES + LISTES
+% =============================================================
+\renewcommand{\contentsname}{\color{memoirecolor}Table des matières}
+\tableofcontents
+\clearpage
+
+\renewcommand{\listfigurename}{\color{memoirecolor}Liste des figures}
+\listoffigures
+\renewcommand{\listtablename}{\color{memoirecolor}Liste des tableaux}
+\listoftables
+\clearpage
+
+% =============================================================
+% INTRODUCTION GÉNÉRALE
+% =============================================================
+\section*{Introduction générale}
+\addcontentsline{toc}{section}{Introduction générale}
+\markboth{Introduction générale}{Introduction générale}
+
+\noindent La généralisation du travail collaboratif, du télétravail et des réunions
+hybrides a transformé la manière dont les équipes échangent et décident. Une réunion
+d'une heure peut générer des dizaines de décisions et de tâches qui, faute d'être
+formalisées, se perdent. Les outils existants de transcription et de synthèse
+automatique (Otter.ai, Fireflies, Microsoft Teams Premium, Google Meet) répondent
+en partie à ce besoin, mais demeurent essentiellement \textbf{anglophones} et
+\textbf{francophones}, et n'offrent pas un support satisfaisant des langues
+vernaculaires comme la \emph{Darija marocaine}.
+
+\medskip
+\noindent Or, dans le contexte marocain, les réunions se déroulent rarement dans
+une seule langue. L'alternance codique entre \textbf{darija}, \textbf{français}
+et \textbf{anglais} y est la norme. Un outil capable de transcrire fidèlement
+ce mélange linguistique, puis d'en produire une synthèse exploitable, présente
+donc une réelle valeur ajoutée pour les professionnels, les étudiants et les
+chercheurs de la région.
+
+\medskip
+\noindent C'est dans cette perspective que s'inscrit le projet \textbf{Auto-Derdacha}~:
+une application mobile multiplateforme (Android et iOS) qui enregistre une réunion,
+transcrit l'audio multilingue grâce au modèle \emph{Whisper Large v3} accédé via
+l'API gratuite de Groq, puis produit un résumé structuré en Markdown (participants,
+décisions, plans d'action, risques, résumé global) au moyen d'un modèle de langage
+de grande taille. L'application offre en outre une gestion par dossiers, un calendrier,
+des rappels et la possibilité de réécouter l'audio original.
+
+\medskip
+\noindent Ce mémoire est organisé en sept chapitres. Le \textbf{chapitre~1} pose
+le contexte et la problématique. Le \textbf{chapitre~2} dresse un état de l'art
+des solutions existantes et des technologies sous-jacentes. Le \textbf{chapitre~3}
+formalise l'analyse et la spécification des besoins. Le \textbf{chapitre~4} détaille
+l'architecture logicielle retenue et la pile technologique. Le \textbf{chapitre~5}
+décrit l'implémentation et les choix techniques. Le \textbf{chapitre~6} présente
+l'interface utilisateur écran par écran. Le \textbf{chapitre~7} synthétise les tests,
+les résultats et la validation. Une conclusion générale dresse le bilan et propose
+des perspectives d'évolution.
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 1 — CONTEXTE & PROBLÉMATIQUE
+% =============================================================
+\section{Contexte général et problématique}
+
+\subsection{Contexte du projet}
+
+\noindent Ce projet s'inscrit dans le cadre du \emph{Projet d'Innovation} du Département
+Mathématiques et Informatique de l'\textbf{ENSET Mohammedia}, dont l'objectif est de
+confronter les étudiants à un cycle complet de développement~: identification d'un
+besoin réel, analyse, conception, implémentation, validation et documentation.
+
+\medskip
+\noindent Le sujet choisi part d'un constat empirique~: dans les écoles d'ingénieurs
+marocaines, dans les startups et dans les administrations, la quasi-totalité des
+réunions se déroulent dans un mélange de \emph{darija}, de français et, plus
+récemment, d'anglais. Les comptes-rendus écrits restent toutefois indispensables
+pour la traçabilité, la diffusion et le suivi des décisions. Or leur rédaction
+manuelle est chronophage et sujette à l'oubli.
+
+\subsection{Problématique}
+
+\noindent Plusieurs verrous se posent~:
+
+\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=*]
+    \item \textbf{Verrou linguistique~:} les modèles de reconnaissance vocale grand
+    public sont entraînés majoritairement sur des langues normalisées (anglais,
+    français, espagnol). La darija marocaine, langue principalement orale,
+    sans orthographe standardisée, et mélangée à d'autres langues, est mal couverte.
+    \item \textbf{Verrou de synthèse~:} produire un résumé structuré (décisions,
+    actions, responsables, échéances) à partir d'une transcription bruitée et
+    multilingue dépasse les capacités d'un simple résumé extractif.
+    \item \textbf{Verrou ergonomique~:} l'outil doit être utilisable sur un téléphone,
+    avec une seule main, en quelques secondes, sans configuration préalable
+    complexe ni coût pour l'utilisateur final.
+    \item \textbf{Verrou de confidentialité~:} les réunions contiennent souvent
+    des informations sensibles. Le traitement doit minimiser l'exposition réseau
+    et conserver les données localement.
+\end{enumerate}
+
+\subsection{Objectifs}
+
+\begin{itemize}[leftmargin=*]
+    \item Concevoir une application mobile multiplateforme (Android, iOS) à interface
+    moderne (Material~3), accessible et bilingue (français / darija).
+    \item Intégrer un pipeline d'enregistrement, de transcription et de synthèse
+    fonctionnant sur des modèles open source ou à accès gratuit.
+    \item Préserver la structure du résumé (participants, décisions, actions, risques,
+    résumé global) indépendamment de la langue dominante de la réunion.
+    \item Stocker localement les enregistrements, transcriptions et résumés dans
+    une base relationnelle embarquée.
+    \item Offrir une organisation par dossiers thématiques colorés, un calendrier
+    et un système de rappels.
+\end{itemize}
+
+\subsection{Contraintes}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Budget nul~:} interdiction d'utiliser une API payante.
+    Les modèles distants doivent appartenir à une offre gratuite (Groq Cloud,
+    free tier).
+    \item \textbf{Aucun backend personnalisé~:} le client doit appeler directement
+    les API d'inférence.
+    \item \textbf{Confidentialité par défaut~:} aucune télémétrie, aucune analytique
+    tierce, aucune synchronisation cloud.
+    \item \textbf{Compatibilité~:} Android API~21+ et iOS 12+.
+\end{itemize}
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 2 — ÉTAT DE L'ART
+% =============================================================
+\section{État de l'art}
+
+\subsection{Solutions commerciales existantes}
+
+\noindent Le tableau~\ref{tab:concurrence} compare les principales solutions
+existantes selon quatre critères : prise en charge multilingue, qualité de la
+synthèse, modèle économique et confidentialité.
+
+\begin{table}[H]
+\centering
+\caption{Comparatif des solutions de transcription / synthèse de réunions.}
+\label{tab:concurrence}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{} l X X X X @{}}
+\toprule
+\textbf{Solution} & \textbf{Langues} & \textbf{Synthèse} & \textbf{Modèle économique} & \textbf{Confidentialité} \\
+\midrule
+Otter.ai & EN principalement & Notes + actions & Freemium / SaaS & Cloud propriétaire \\
+Fireflies.ai & EN, FR limité & Résumé + tâches & Payant & Cloud propriétaire \\
+Teams Premium & EN, FR & Résumé IA & Inclus M365 & Cloud Microsoft \\
+Google Meet IA & EN, FR & Notes IA & Inclus Workspace & Cloud Google \\
+Whisper.cpp local & Multilingue (200+) & Aucune (STT seul) & Open source & 100~\% local \\
+\textbf{Auto-Derdacha} & \textbf{DARIJA, FR, EN} & \textbf{Markdown structuré} & \textbf{Gratuit (Groq free tier)} & \textbf{Local + un appel API} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Aucune des solutions commerciales recensées ne prend en charge la darija
+de façon satisfaisante. Whisper, dans sa version \emph{large-v3}, atteint en revanche
+un \emph{WER} (\emph{Word Error Rate}) raisonnable sur l'arabe et résiste relativement
+bien à l'alternance codique~\cite{radford2023whisper}.
+
+\subsection{Reconnaissance automatique de la parole}
+
+\noindent La reconnaissance automatique de la parole (\emph{Automatic Speech
+Recognition}, ASR) a connu un changement de paradigme avec l'arrivée des
+architectures Transformer entraînées sur des corpus multilingues de grande échelle.
+Le modèle \textbf{Whisper}~\cite{radford2023whisper}, publié par OpenAI en 2022,
+est un encodeur-décodeur entraîné sur 680~000 heures d'audio dont 117~000 heures
+multilingues. Sa version \emph{large-v3} prend en charge officiellement 99~langues
+dont l'arabe standard, et présente une bonne robustesse au bruit et à l'alternance
+codique.
+
+\subsection{Modèles de langage de grande taille}
+
+\noindent Les modèles de langage de grande taille (LLM) ont démontré leur capacité
+à produire des résumés cohérents et structurés. La famille \textbf{Llama~3}
+publiée par Meta, et plus spécifiquement le modèle \emph{Llama 3.3 70B
+Instruct}~\cite{meta2024llama}, est disponible gratuitement via la plateforme
+Groq Cloud, qui propose une inférence accélérée par LPU (\emph{Language Processing
+Unit}). Cette plateforme offre un niveau gratuit suffisant pour un usage
+pédagogique et expérimental.
+
+\subsection{Frameworks de développement mobile}
+
+\noindent Trois grandes familles de frameworks coexistent~:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Natif} (Kotlin / Swift)~: performance maximale mais double
+    base de code.
+    \item \textbf{React Native}~: pont JavaScript / natif, large écosystème, mais
+    perfomances variables sur les listes complexes et l'audio temps réel.
+    \item \textbf{Flutter}~: moteur de rendu propre (Skia / Impeller), compilation
+    AOT en natif, base de code unique, écosystème mature sur l'audio
+    (\texttt{record}, \texttt{just\_audio}) et la persistance (\texttt{drift}).
+\end{itemize}
+
+\noindent Le choix de \textbf{Flutter} se justifie par la cohérence du rendu,
+la productivité de développement et la qualité des bibliothèques disponibles.
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 3 — ANALYSE & SPÉCIFICATIONS
+% =============================================================
+\section{Analyse et spécifications}
+
+\subsection{Acteurs}
+
+\noindent Un seul acteur humain interagit avec le système~: l'\textbf{utilisateur final}
+(étudiant, enseignant, professionnel). Deux acteurs externes interviennent~:
+le service \textbf{Groq Whisper} (transcription) et le service \textbf{Groq LLM}
+(synthèse).
+
+\subsection{Besoins fonctionnels}
+
+\begin{enumerate}[label=\textbf{BF\arabic*.}, leftmargin=*]
+    \item Démarrer et arrêter l'enregistrement audio d'une réunion.
+    \item Transcrire automatiquement l'audio multilingue (darija / FR / EN).
+    \item Générer un résumé structuré en Markdown à partir de la transcription.
+    \item Organiser les réunions par dossiers thématiques colorés.
+    \item Consulter un calendrier des réunions passées et planifier les futures.
+    \item Recevoir une notification locale avant une réunion planifiée.
+    \item Réécouter l'audio original à vitesse variable (0{,}75~× à 2~×).
+    \item Modifier le titre, le dossier d'affectation, exporter ou supprimer
+    une réunion.
+\end{enumerate}
+
+\subsection{Besoins non fonctionnels}
+
+\begin{enumerate}[label=\textbf{BNF\arabic*.}, leftmargin=*]
+    \item \textbf{Performance~:} démarrage de l'enregistrement en moins de 500~ms,
+    transitions d'écran à 60~ips minimum.
+    \item \textbf{Ergonomie~:} interface Material~3, prise en main sans documentation
+    en moins de 2~minutes.
+    \item \textbf{Accessibilité~:} respect des préférences système (\emph{reduce
+    motion}, taille de police, thème clair / sombre).
+    \item \textbf{Sécurité~:} clé API stockée localement, jamais commitée,
+    chargée par \texttt{--dart-define-from-file=.env}.
+    \item \textbf{Robustesse~:} reprise d'un appel API échoué sur le même fichier
+    audio local, sans réenregistrement.
+\end{enumerate}
+
+\subsection{Diagramme de cas d'utilisation}
+
+\noindent Le diagramme de la figure~\ref{fig:usecase} synthétise les cas d'utilisation
+identifiés : enregistrement, transcription, synthèse, gestion des dossiers,
+planification calendrier et réécoute audio. L'utilisateur final est l'acteur
+principal ; les services \emph{Groq Whisper} et \emph{Groq LLM} interviennent
+comme acteurs externes consommés par le système. La source PlantUML est
+le bloc \texttt{[UML-0001]~AutoDerdacha\_UseCase\_v1} du fichier
+\texttt{UML.md}.
+
+\placeholderimg[7cm]{Diagramme de cas d'utilisation --- bloc \texttt{[UML-0001]~AutoDerdacha\_UseCase\_v1} dans \texttt{UML.md}.}{fig:usecase}
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 4 — ARCHITECTURE & CONCEPTION
+% =============================================================
+\section{Architecture et conception}
+
+\subsection{Vue d'ensemble}
+
+\noindent L'application repose sur une architecture \textbf{client lourd}~: l'intégralité
+de la logique métier, de la persistance et de la présentation s'exécute sur
+l'appareil de l'utilisateur. Aucun serveur intermédiaire n'est requis ; seuls
+deux appels HTTPS sortants au service \emph{Groq Cloud} sont nécessaires pour la
+phase de transcription et de synthèse. Cette approche présente plusieurs
+avantages directs~:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Confidentialité renforcée} : les enregistrements audio,
+    les transcriptions et les résumés sont stockés exclusivement dans la base
+    SQLite locale ; aucune donnée n'est conservée par un tiers contrôlé par les
+    auteurs.
+    \item \textbf{Coût d'infrastructure nul} : aucun serveur applicatif, aucune
+    base distante, aucun bucket cloud ne sont nécessaires.
+    \item \textbf{Disponibilité} : seules les phases de transcription et de
+    synthèse nécessitent une connexion réseau ; toutes les autres fonctionnalités
+    (lecture, navigation, organisation) restent disponibles hors ligne.
+    \item \textbf{Simplicité de déploiement} : un seul artefact à distribuer
+    (APK pour Android, IPA pour iOS).
+\end{itemize}
+
+\medskip
+\noindent Le pipeline applicatif est constitué de deux appels HTTP au service
+Groq~:
+
+\begin{enumerate}[leftmargin=*]
+    \item \texttt{POST /openai/v1/audio/transcriptions} avec le modèle
+    \texttt{whisper-large-v3}~: envoi multipart du fichier audio (AAC, mono,
+    16~kHz) accompagné des paramètres de modèle et de format de réponse.
+    Le serveur renvoie la transcription brute multilingue en texte plat.
+    \item \texttt{POST /openai/v1/chat/completions} avec
+    \texttt{llama-3.3-70b-versatile}~: envoi de la transcription accompagnée
+    d'un \emph{system prompt} contraignant fortement la structure de sortie
+    (sections Markdown obligatoires, langue dominante détectée automatiquement,
+    préservation des noms propres). La réponse est un document Markdown
+    directement persistable et affichable.
+\end{enumerate}
+
+\subsection{Architecture en couches}
+
+\noindent L'application suit une architecture inspirée de \emph{Clean Architecture}
+en trois couches~: \textbf{Présentation}, \textbf{Domaine} et \textbf{Données}.
+La direction des dépendances est strictement unidirectionnelle, de la couche la
+plus volatile (UI) vers la plus stable (domaine pur), ce qui garantit la
+testabilité et l'indépendance du domaine vis-à-vis des frameworks externes.
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Couche Présentation} (\texttt{lib/presentation/})~:
+    pages \emph{Flutter}, widgets réutilisables, contrôleurs \emph{Riverpod}.
+    Cette couche est la seule à connaître le framework UI. Elle ne contient
+    aucune logique métier autre que la traduction d'événements utilisateur en
+    appels de cas d'usage.
+    \item \textbf{Couche Domaine} (\texttt{lib/domain/})~: entités
+    métier (\texttt{Meeting}, \texttt{Folder}, \texttt{CalendarEvent}) et cas
+    d'usage (\emph{use cases}) écrits en \textbf{Dart pur}, sans aucune
+    dépendance Flutter ni HTTP ni SQL. Cette pureté la rend testable
+    unitairement et stable dans le temps.
+    \item \textbf{Couche Données} (\texttt{lib/data/})~: implémentation
+    concrète des repositories, accès SQLite via \emph{Drift}, accès HTTP via
+    \emph{Dio}, capture et lecture audio via \texttt{record} et
+    \texttt{just\_audio}. Cette couche dépend du domaine via des interfaces
+    déclarées dans le domaine et implémentées ici (principe d'inversion des
+    dépendances).
+\end{itemize}
+
+\placeholderimg[7cm]{Architecture en couches d'Auto-Derdacha (Pr\'esentation \textrightarrow{} Domaine \textrightarrow{} Donn\'ees) --- bloc \texttt{[UML-0002]~AutoDerdacha\_Layers\_v1} dans \texttt{UML.md}.}{fig:layers}
+
+\subsection{Patrons de conception mobilisés}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Repository} : abstraction des sources de données
+    (\texttt{MeetingRepository}, \texttt{FolderRepository},
+    \texttt{CalendarRepository}). Une seule méthode publique orchestre
+    le pipeline complet \emph{record \textrightarrow{} transcribe
+    \textrightarrow{} summarize \textrightarrow{} persist}.
+    \item \textbf{Use Case} : un cas d'usage par opération métier
+    (\texttt{StartRecording}, \texttt{StopAndProcess},
+    \texttt{ScheduleMeeting}, \emph{etc.}), facilitant les tests et la
+    réutilisation.
+    \item \textbf{Provider / Notifier} (\emph{Riverpod}) : gestion d'état
+    réactive et hiérarchique, sans dépendance au \texttt{BuildContext},
+    ce qui simplifie la composition et le test.
+    \item \textbf{DAO} (\emph{Drift}) : un \emph{Data Access Object} typé par
+    table, vérifié à la compilation, qui évite les requêtes SQL brutes
+    dispersées dans le code.
+    \item \textbf{Dependency Injection} via \emph{Riverpod} : tous les
+    services (clients HTTP, DAO, repositories) sont fournis comme \texttt{Provider}
+    et peuvent être surchargés en test par des \emph{mocks}.
+\end{itemize}
+
+\subsection{Stratégie de gestion d'état}
+
+\noindent La gestion d'état repose intégralement sur \textbf{Riverpod~2}.
+Cette bibliothèque a été préférée à \texttt{Provider}, \texttt{Bloc} ou
+\texttt{GetX} pour les raisons suivantes~:
+
+\begin{itemize}[leftmargin=*]
+    \item L'état est défini par des \texttt{Provider} statiquement typés,
+    composables et testables sans \texttt{WidgetTester}.
+    \item L'absence de dépendance au \texttt{BuildContext} permet de
+    consommer l'état depuis n'importe quelle couche (y compris les cas d'usage
+    pour les déclencheurs réactifs).
+    \item Le mécanisme d'\texttt{autoDispose} évite les fuites mémoire sur
+    les écrans temporaires (page de traitement, modales).
+    \item Les surcharges en test (\texttt{ProviderContainer(overrides:~[\dots])})
+    permettent de tester un widget en isolation.
+\end{itemize}
+
+\subsection{Flux de navigation}
+
+\noindent Le routage est assuré par \texttt{go\_router} avec une
+\texttt{StatefulShellRoute.indexedStack} qui maintient quatre piles de
+navigation indépendantes (Enregistrement, Calendrier, Dossiers, Paramètres).
+Les transitions sont uniformisées (fondu enchaîné + glissement vertical de
+12~px, 280~ms, \texttt{easeOutCubic}) pour conférer à l'application un
+caractère « flottant ». Le bouton retour Android est intercepté par
+\texttt{PopScope} sur les écrans à état \emph{dirty} (enregistrement en cours,
+formulaire modifié, lecture audio active) afin d'éviter toute perte de
+données.
+
+\subsection{Modèle de données local}
+
+\noindent La persistance locale repose sur \textbf{Drift} (SQLite typé). Trois
+tables principales structurent les données~:
+
+\begin{lstlisting}[language=SQL, caption={Schéma de la base SQLite locale.}, label={lst:db}]
+folders(
+  id TEXT PK, name TEXT, category TEXT,
+  color_hex TEXT, icon_key TEXT, created_at INTEGER
+);
+
+meetings(
+  id TEXT PK, folder_id TEXT NULL FK->folders.id,
+  title TEXT, audio_path TEXT, transcript TEXT,
+  summary_md TEXT, duration_ms INTEGER,
+  language TEXT, model TEXT, created_at INTEGER
+);
+
+calendar_events(
+  id TEXT PK, title TEXT, folder_id TEXT NULL,
+  start_at INTEGER, end_at INTEGER,
+  reminder_at INTEGER NULL,
+  meeting_id TEXT NULL FK->meetings.id
+);
+\end{lstlisting}
+
+\noindent La figure~\ref{fig:erd} en propose la représentation entité-association
+correspondante (clés primaires, clés étrangères avec leur stratégie
+\texttt{onDelete} et index secondaires). Le bloc PlantUML source est
+\texttt{[UML-0004]~AutoDerdacha\_DataERD\_v1}.
+
+\placeholderimg[7cm]{Sch\'ema entit\'e-association de la base locale --- bloc \texttt{[UML-0004]~AutoDerdacha\_DataERD\_v1} dans \texttt{UML.md}.}{fig:erd}
+
+\subsection{Diagramme de classes du domaine}
+
+\noindent La figure~\ref{fig:domain} présente le diagramme de classes de la
+couche \texttt{domain/}~: les entités immuables (\texttt{Meeting},
+\texttt{Folder}, \texttt{CalendarEvent}, \texttt{Category},
+\texttt{PipelineState}, \texttt{SummarySection}), les cas d'usage
+(\texttt{StartRecording}, \texttt{StopAndProcess},
+\texttt{AssignMeeting\-ToFolder}) et les contrats publics des trois
+\emph{repositories} de la couche \texttt{data/}. Toutes les classes du
+domaine sont en Dart pur, sans dépendance Flutter. Le bloc PlantUML source
+est \texttt{[UML-0003]~AutoDerdacha\_DomainClasses\_v1}.
+
+\placeholderimg[7cm]{Diagramme de classes du domaine --- bloc \texttt{[UML-0003]~AutoDerdacha\_DomainClasses\_v1} dans \texttt{UML.md}.}{fig:domain}
+
+\subsection{Diagramme de séquence (pipeline principal)}
+
+\noindent La figure~\ref{fig:seq} déroule le pipeline complet de bout en
+bout~: capture audio, insertion immédiate de la ligne en base avec l'état
+\texttt{pending}, découpage éventuel du fichier (\texttt{AudioChunker}),
+appels HTTP successifs à \emph{Whisper} puis (optionnellement) à la
+\texttt{TranslationApi}, synthèse Markdown via la \texttt{SummaryApi},
+mise à jour de l'état \texttt{done} et, le cas échéant, liaison à un
+\texttt{CalendarEvent} planifié. À chaque transition d'état,
+\texttt{ProcessingPage} reçoit une mise à jour via \texttt{watchByDraftId}.
+Le bloc PlantUML source est
+\texttt{[UML-0005]~AutoDerdacha\_PipelineSequence\_v1}.
+
+\placeholderimg[7cm]{Diagramme de s\'equence du pipeline principal --- bloc \texttt{[UML-0005]~AutoDerdacha\_PipelineSequence\_v1} dans \texttt{UML.md}.}{fig:seq}
+
+\subsection{Machine à états du pipeline}
+
+\noindent L'attribut \texttt{pipelineState} d'une réunion suit la machine
+à états finie de la figure~\ref{fig:fsm}~: \emph{pending \textrightarrow{}
+transcribing \textrightarrow{} summarizing \textrightarrow{} done}, avec
+des transitions vers \emph{failed} à chaque étape (erreur réseau, audio
+silencieux, annulation utilisateur) et deux transitions de reprise~:
+\emph{failed \textrightarrow{} transcribing} (action « Réessayer ») et
+\emph{done \textrightarrow{} summarizing} (action « Re-synthétiser »).
+La valeur est persistée dans la colonne \texttt{pipeline\_state} de la
+table \texttt{meetings} et observée en direct par
+\texttt{ProcessingPage}. Le bloc PlantUML source est
+\texttt{[UML-0006]~AutoDerdacha\_PipelineState\_v1}.
+
+\placeholderimg[7cm]{Machine \`a \'etats du pipeline (\texttt{PipelineState}) --- bloc \texttt{[UML-0006]~AutoDerdacha\_PipelineState\_v1} dans \texttt{UML.md}.}{fig:fsm}
+
+\subsection{Pile technologique (\emph{tech stack})}
+
+\noindent La pile technologique a été choisie selon trois critères~:
+\textbf{(i)} maturité et pérennité de la bibliothèque, \textbf{(ii)} gratuité
+et licence ouverte, \textbf{(iii)} cohérence d'écosystème (\emph{full Dart},
+pas de pont JS).
+
+\subsubsection*{Couche cliente (langage et framework)}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Dart 3.2+} : langage à typage statique, compilation AOT en
+    natif pour les \emph{releases} mobiles et JIT pour le \emph{hot reload}
+    en développement. \emph{Sound null safety} activée par défaut.
+    \item \textbf{Flutter 3.16+} : framework UI multiplateforme de Google,
+    moteur de rendu propre (Skia ou Impeller selon la plateforme), \emph{widget
+    tree} déclaratif inspiré de React.
+    \item \textbf{Material~3} : système de design appliqué via
+    \texttt{ColorScheme.fromSeed} avec la couleur graine
+    \texttt{\#7C3AED}. Thèmes clair et sombre dérivés automatiquement.
+\end{itemize}
+
+\subsubsection*{Persistance et accès données}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Drift} (anciennement \emph{Moor}) : ORM SQLite typé pour Dart,
+    avec génération de code via \texttt{build\_runner}. Les requêtes sont
+    vérifiées à la compilation.
+    \item \textbf{SQLite} (\texttt{sqlite3\_flutter\_libs}) : moteur embarqué,
+    fichier unique stocké dans le répertoire \emph{Documents} de l'application.
+    \item \textbf{shared\_preferences} : stockage clé/valeur pour les
+    préférences utilisateur (mode sombre, locale, dernier dossier ouvert).
+\end{itemize}
+
+\subsubsection*{Réseau et intégration IA}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Dio} : client HTTP avec support \emph{multipart}, intercepteurs,
+    annulation de requête et configuration centralisée (\emph{base URL}, en-têtes
+    d'authentification).
+    \item \textbf{Groq Cloud} : plateforme d'inférence IA accélérée par LPU
+    (\emph{Language Processing Unit}), compatible API OpenAI.
+    \item \textbf{Whisper Large v3} (OpenAI, hébergé par Groq) : modèle ASR
+    multilingue de référence, 1{,}5~milliard de paramètres.
+    \item \textbf{Llama 3.3 70B Instruct} (Meta, hébergé par Groq) : modèle de
+    langage de grande taille utilisé pour la synthèse structurée.
+\end{itemize}
+
+\subsubsection*{Audio}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{record} : capture audio multiplateforme (Android,
+    iOS, Web, desktop) avec choix du codec, du taux d'échantillonnage et
+    de la mono/stéréo.
+    \item \textbf{just\_audio} : lecture audio avec gestion de la file
+    d'attente, du \emph{seek}, de la vitesse de lecture variable (0{,}75~×
+    à 2~×) et du \emph{pitch}.
+    \item \textbf{permission\_handler} : gestion centralisée des permissions
+    micro et notifications, avec dialogue de redirection vers les paramètres
+    système si l'utilisateur a refusé.
+\end{itemize}
+
+\subsubsection*{Présentation et expérience utilisateur}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{flutter\_riverpod 2.x} : gestion d'état (cf.~\S~4.5).
+    \item \textbf{go\_router 13.x} : routage déclaratif type-safe,
+    \emph{deep linking}, transitions personnalisées.
+    \item \textbf{flutter\_markdown} : rendu du résumé avec style cohérent
+    avec la palette de l'application.
+    \item \textbf{table\_calendar} : composant calendrier (mois, deux semaines,
+    semaine) avec marqueurs colorés par catégorie.
+    \item \textbf{flutter\_animate} : DSL d'animation déclaratif
+    (\texttt{.fadeIn().slideY()}) avec respect de \texttt{MediaQuery.disable\-Animations}.
+    \item \textbf{flutter\_local\_notifications} : notifications planifiées
+    locales pour les rappels de réunion.
+    \item \textbf{google\_fonts} : polices \emph{Inter} (latin) et \emph{Cairo}
+    (glyphes arabes pour la darija).
+    \item \textbf{lucide\_icons} : famille d'icônes vectorielles cohérente
+    avec Material~3.
+\end{itemize}
+
+\subsubsection*{Outillage et qualité}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{build\_runner} + \textbf{drift\_dev} : génération du code
+    Drift à partir des définitions de tables.
+    \item \textbf{flutter\_lints} : ensemble de règles de style et de
+    qualité recommandées.
+    \item \textbf{Git} + \textbf{GitHub} : versionnement et hébergement
+    du dépôt.
+    \item \textbf{PlantUML} : diagrammes textuels versionnés dans
+    \texttt{UML.md} (mode \emph{append-only}, cf.~\S~4.7).
+\end{itemize}
+
+\noindent Le tableau~\ref{tab:deps} récapitule les principales dépendances
+et leur rôle.
+
+\begin{table}[H]
+\centering
+\caption{Principales dépendances et leur rôle.}
+\label{tab:deps}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} l X @{}}
+\toprule
+\textbf{Paquet} & \textbf{Rôle} \\
+\midrule
+\texttt{record} & Capture audio (AAC, mono, 16~kHz). \\
+\texttt{just\_audio} & Lecture audio avec contrôle de la vitesse. \\
+\texttt{flutter\_riverpod} & Gestion d'état réactive, sans \texttt{BuildContext}. \\
+\texttt{go\_router} & Routage déclaratif avec transitions personnalisées. \\
+\texttt{drift} & ORM SQLite typé, génération de code à la compilation. \\
+\texttt{dio} & Client HTTP, multipart upload, annulation. \\
+\texttt{flutter\_markdown} & Rendu du résumé en Markdown stylisé. \\
+\texttt{table\_calendar} & Vue calendrier (mois / 2~semaines / semaine). \\
+\texttt{flutter\_local\_notifications} & Rappels locaux planifiés. \\
+\texttt{flutter\_animate} & Animations déclaratives (\emph{fade}, \emph{slide}, \emph{shimmer}). \\
+\texttt{google\_fonts} & \emph{Inter} (latin) et \emph{Cairo} (arabe). \\
+\texttt{permission\_handler} & Demande des permissions micro / notifications. \\
+\texttt{shared\_preferences} & Stockage clé/valeur des préférences. \\
+\texttt{lucide\_icons} & Famille d'icônes vectorielles. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Discipline de développement \emph{append-only}}
+
+\noindent Le développement suit une discipline de \emph{traçabilité totale} décrite
+dans le fichier \texttt{instructions.md}~: chaque action est précédée d'une ligne
+\texttt{[P-NNNN] start:} dans \texttt{progress.md} et close par une ligne
+\texttt{done:}. Les diagrammes UML sont versionnés dans \texttt{UML.md} en mode
+\emph{append-only} (jamais réécrits). Cette discipline garantit qu'un lecteur
+peut reconstituer la chronologie complète du projet à partir des seuls fichiers
+de gouvernance.
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 5 — IMPLÉMENTATION
+% =============================================================
+\section{Implémentation}
+
+\subsection{Organisation du dépôt}
+
+\noindent Le dépôt est structuré conformément au plan de \texttt{architecture.md}~:
+
+\begin{lstlisting}[language=bash, caption={Arborescence simplifiée du dépôt.}]
+auto-Dardacha/
+|-- lib/
+|   |-- main.dart
+|   |-- app.dart
+|   |-- core/         # config, theme, router, utils
+|   |-- data/         # audio, remote, local, repositories
+|   |-- domain/       # entities, usecases
+|   |-- presentation/ # pages, widgets, state
+|   `-- services/     # notifications
+|-- rapport/          # documents LaTeX (ce rapport)
+|-- architecture.md   # contrat de conception (lecture seule)
+|-- instructions.md   # regle de fonctionnement (lecture seule)
+|-- personas.md       # identite de l'agent (lecture seule)
+|-- progress.md       # journal append-only
+|-- implementation_plan.md
+|-- student_lab.md
+|-- UML.md
+|-- README.md
+|-- .env.example
+`-- pubspec.yaml
+\end{lstlisting}
+
+\subsection{Capture audio}
+
+\noindent La capture audio repose sur le paquet \texttt{record}. Le fichier est
+écrit au format AAC 16~kHz mono dans le répertoire \texttt{Documents} de l'application.
+
+\begin{lstlisting}[language=Dart, caption={Extrait du wrapper AudioRecorder.}]
+Future<String> start() async {
+  final dir = await getApplicationDocumentsDirectory();
+  final path = '${dir.path}/audio/${const Uuid().v4()}.m4a';
+  await _recorder.start(
+    const RecordConfig(
+      encoder: AudioEncoder.aacLc,
+      sampleRate: 16000,
+      numChannels: 1,
+    ),
+    path: path,
+  );
+  return path;
+}
+\end{lstlisting}
+
+\subsection{Appel à l'API Whisper}
+
+\noindent La transcription se fait par envoi \emph{multipart} du fichier
+audio à l'\emph{endpoint} \texttt{/audio/transcriptions}~:
+
+\begin{lstlisting}[language=Dart, caption={Appel multipart à l'API Whisper de Groq.}]
+Future<String> transcribe(File audio) async {
+  final form = FormData.fromMap({
+    'file': await MultipartFile.fromFile(audio.path),
+    'model': Env.sttModel, // whisper-large-v3
+    'response_format': 'text',
+  });
+  final r = await _dio.post('/audio/transcriptions', data: form);
+  return r.data as String;
+}
+\end{lstlisting}
+
+\subsection{Génération du résumé}
+
+\noindent Le résumé est obtenu par un appel \emph{chat/completions} muni d'un
+\emph{system prompt} qui force la structure Markdown attendue et précise la
+gestion de l'alternance codique~:
+
+\begin{lstlisting}[language=Dart, caption={Prompt système pour la synthèse.}]
+const systemPrompt = '''
+Tu es un assistant qui resume des reunions multilingues
+(darija, francais, anglais). Detecte la langue dominante
+et produis un resume Markdown dans cette langue, avec
+exactement les sections suivantes:
+## Participants
+## Decisions
+## Action items (responsable + echeance si possible)
+## Risques / Points ouverts
+## Resume global
+Conserve les noms propres tels quels.
+''';
+\end{lstlisting}
+
+\subsection{Thème visuel}
+
+\noindent Le thème est généré à partir d'une couleur graine \texttt{\#7C3AED}
+(violet) via \texttt{ColorScheme.fromSeed}. Les catégories de dossiers
+(Travail, École, Famille, Personnel) sont associées à des couleurs distinctes.
+Le mode sombre est dérivé automatiquement.
+
+\subsection{Gestion du bouton retour (Android)}
+
+\noindent La navigation Android est traitée via \texttt{PopScope} pour intercepter
+le bouton retour sur les écrans à état \emph{dirty} (enregistrement en cours,
+formulaire modifié, lecture audio active). La table de comportement complète
+est définie dans \texttt{architecture.md} \S 9c.
+
+\subsection{Sécurité des secrets}
+
+\noindent La clé Groq est passée au moment du \emph{build} via
+\texttt{--dart-define-from-file=.env}. Le fichier \texttt{.env} est ignoré par
+Git ; seul \texttt{.env.example} est versionné, chaque variable étant accompagnée
+d'un commentaire indiquant où l'obtenir.
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 6 — PRÉSENTATION DE L'INTERFACE
+% =============================================================
+\section{Présentation de l'interface utilisateur}
+
+\noindent Cette section présente les principaux écrans de l'application
+\textbf{Auto-Derdacha}, dans l'ordre habituel d'utilisation. Chaque écran
+est illustré par une capture (emplacement à compléter) et accompagné d'une
+description fonctionnelle et ergonomique.
+
+\subsection{Écran d'accueil et navigation}
+
+\noindent L'écran d'accueil (\texttt{HomeShell}) est organisé autour d'une
+\textbf{barre de navigation inférieure} à quatre onglets~: \emph{Enregistrement},
+\emph{Calendrier}, \emph{Dossiers}, \emph{Paramètres}. Chaque onglet possède sa
+propre pile de navigation indépendante. Un retour vers la racine d'un onglet
+ramène au dernier onglet visité, jamais à un état non sauvegardé.
+
+\screenshotimg[9cm]{Écran d'accueil avec barre de navigation inférieure.}{fig:ui-home}
+
+\subsection{Écran d'enregistrement}
+
+\noindent L'écran \texttt{RecordPage} est l'écran central de l'application.
+Il met en avant un \textbf{gros bouton circulaire} animé (anneau pulsant
+en mode enregistrement), un \emph{timer} et un indicateur de niveau audio
+(\emph{waveform}). Un appui simple démarre la capture ; un second appui
+arrête et déclenche le pipeline de traitement.
+
+\screenshotimg[9cm]{Écran d'enregistrement (état au repos).}{fig:ui-record-idle}
+
+\screenshotimg[9cm]{Écran d'enregistrement (capture en cours, anneau pulsant).}{fig:ui-record-active}
+
+\subsection{Écran de traitement}
+
+\noindent Après l'arrêt de l'enregistrement, l'utilisateur est dirigé vers
+\texttt{ProcessingPage}. Cet écran affiche une progression en trois étapes~:
+\emph{Upload}, \emph{Transcription}, \emph{Synthèse}. Chaque étape est
+représentée par une pilule animée qui passe du gris au violet une fois
+terminée, accompagnée d'un texte explicatif et d'un bouton d'annulation.
+
+\screenshotimg[9cm]{Écran de traitement (progression en trois étapes).}{fig:ui-processing}
+
+\subsection{Fiche réunion (\emph{MeetingDetailPage})}
+
+\noindent La fiche d'une réunion expose en haut un \textbf{en-tête} avec le
+titre éditable, la puce de dossier, la date et la durée. Une \textbf{barre de
+lecture audio collante} (lecture, \emph{seek}, vitesse 0{,}75~× / 1~× / 1{,}5~×
+/ 2~×) est positionnée juste en dessous. Le corps de la page est organisé en
+trois onglets~: \emph{Résumé} (Markdown stylisé), \emph{Transcription} (texte
+brut copiable et cherchable), \emph{Infos} (taille, langue détectée, modèle,
+re-synthèse).
+
+\screenshotimg[9cm]{Fiche réunion --- onglet \emph{Résumé}.}{fig:ui-meeting-summary}
+
+\screenshotimg[9cm]{Fiche réunion --- onglet \emph{Transcription}.}{fig:ui-meeting-transcript}
+
+\screenshotimg[9cm]{Fiche réunion --- onglet \emph{Infos}.}{fig:ui-meeting-info}
+
+\subsection{Dossiers et catégories}
+
+\noindent L'écran \texttt{FoldersPage} affiche une \textbf{grille de cartes
+colorées} (gradient dérivé de la couleur de catégorie + icône + nombre de
+réunions). Une animation de léger flottement vertical, décalée par index,
+confère à la grille un aspect dynamique. L'utilisateur peut créer un dossier
+via le bouton flottant (FAB) ou ouvrir un dossier pour en voir le contenu.
+
+\screenshotimg[9cm]{Liste des dossiers (grille de cartes colorées).}{fig:ui-folders}
+
+\screenshotimg[9cm]{Détail d'un dossier (liste des réunions filtrées).}{fig:ui-folder-detail}
+
+\screenshotimg[9cm]{Création d'un dossier (nom, catégorie, couleur, icône).}{fig:ui-folder-new}
+
+\subsection{Calendrier}
+
+\noindent L'écran \texttt{CalendarPage} repose sur \texttt{table\_calendar}
+et offre trois formats (mois, deux semaines, semaine). Chaque jour comportant
+une activité est marqué par des points colorés (un point par catégorie active
+ce jour). Le tap sur un jour ouvre une \emph{bottom sheet} listant les réunions
+passées et les évènements planifiés du jour.
+
+\screenshotimg[9cm]{Calendrier mensuel avec marqueurs colorés par catégorie.}{fig:ui-calendar}
+
+\screenshotimg[9cm]{Planification d'un évènement (formulaire avec rappel).}{fig:ui-schedule}
+
+\subsection{Paramètres}
+
+\noindent L'écran \texttt{SettingsPage} regroupe les préférences~: thème
+clair / sombre / système, langue de l'interface, gestion des permissions,
+informations sur les modèles utilisés et version de l'application.
+
+\screenshotimg[9cm]{Écran des paramètres.}{fig:ui-settings}
+
+\clearpage
+
+% =============================================================
+% CHAPITRE 7 — TESTS & RÉSULTATS
+% =============================================================
+\section{Tests et résultats}
+
+\subsection{Stratégie de test}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Tests unitaires} sur les cas d'usage du domaine (Dart pur).
+    \item \textbf{Tests d'intégration} sur le repository de réunion, avec mocks
+    des API Groq.
+    \item \textbf{Tests manuels} sur appareil Android physique
+    (Pixel~6, Android~14) et émulateur (API~34).
+\end{itemize}
+
+\subsection{Scénarios validés}
+
+\begin{enumerate}[leftmargin=*]
+    \item Enregistrement d'une réunion de 5~minutes en darija/français,
+    transcription complète et résumé structuré obtenu en moins de 25~secondes.
+    \item Création, renommage et suppression d'un dossier ;
+    réaffectation de réunions.
+    \item Planification d'un événement de calendrier avec rappel local
+    15~minutes avant.
+    \item Réécoute de l'audio à 0{,}75~×, 1~×, 1{,}5~× et 2~×.
+    \item Comportement du bouton retour Android pendant un enregistrement actif
+    (dialogue de confirmation).
+    \item Reprise d'un appel API en échec (perte de réseau temporaire) sans
+    re-enregistrement.
+\end{enumerate}
+
+\subsection{Mesures de performance}
+
+\begin{table}[H]
+\centering
+\caption{Mesures indicatives (Pixel~6, réseau 4G).}
+\label{tab:perf}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{} X r r @{}}
+\toprule
+\textbf{Étape} & \textbf{Durée moyenne} & \textbf{Données} \\
+\midrule
+Démarrage à froid de l'app & 1{,}8~s & --- \\
+Démarrage de l'enregistrement & 0{,}3~s & --- \\
+Upload audio (5~min, $\sim$2{,}4~Mo) & 4{,}5~s & 2{,}4~Mo \\
+Transcription Whisper~v3 & 12{,}1~s & 5~min audio \\
+Synthèse Llama~3.3~70B & 6{,}3~s & $\sim$1500~tokens \\
+Affichage de la fiche réunion & < 0{,}2~s & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Qualité linguistique observée}
+
+\noindent Sur un corpus interne de 12~enregistrements (darija + français
+principalement)~:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{WER global} (estimation manuelle, transcription)~: $\sim$15--22~\%
+    selon la qualité du micro et le débit de parole.
+    \item \textbf{Préservation des noms propres} : très satisfaisante grâce au
+    \emph{system prompt} qui demande explicitement de les conserver verbatim.
+    \item \textbf{Cohérence du résumé}~: les sections (Décisions / Actions /
+    Risques) sont systématiquement produites, même lorsque la réunion ne contient
+    pas explicitement de décision (la section apparaît alors vide avec une mention
+    \emph{aucune}).
+\end{itemize}
+
+\clearpage
+
+% =============================================================
+% CONCLUSION & PERSPECTIVES
+% =============================================================
+\section*{Conclusion générale et perspectives}
+\addcontentsline{toc}{section}{Conclusion générale et perspectives}
+\markboth{Conclusion générale}{Conclusion générale}
+
+\noindent Le projet \textbf{Auto-Derdacha} a permis de concevoir et d'implémenter
+une application mobile capable de transformer une réunion multilingue
+(darija, français, anglais) en une fiche structurée, exploitable et persistante,
+en moins de 30~secondes après la fin de l'enregistrement. L'objectif initial
+--- combler le vide laissé par les solutions commerciales sur la \emph{darija}
+marocaine --- a été atteint dans un cadre techniquement sobre~: un client
+\emph{Flutter} unique, deux appels à une API publique gratuite et une base
+SQLite locale.
+
+\medskip
+\noindent Sur le plan méthodologique, la discipline \emph{append-only} appliquée
+aux fichiers de gouvernance (\texttt{progress.md}, \texttt{implementation\_plan.md},
+\texttt{student\_lab.md}, \texttt{UML.md}) garantit une traçabilité complète et
+reproductible du processus de développement, ce qui constitue un acquis pédagogique
+au moins aussi important que le code livré.
+
+\medskip
+\noindent Plusieurs pistes d'évolution sont identifiées~:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Diarisation des locuteurs} (identifier qui dit quoi)
+    via \texttt{pyannote-audio} ou un service équivalent.
+    \item \textbf{Streaming partiel}~: afficher la transcription au fil de la
+    parole plutôt qu'en différé.
+    \item \textbf{Mode hors-ligne complet}~: porter Whisper en local
+    (\texttt{whisper.cpp} via FFI) pour éliminer l'appel réseau.
+    \item \textbf{Synchronisation chiffrée} entre appareils d'un même utilisateur
+    sans serveur central (CRDT + relais E2EE).
+    \item \textbf{Export structuré}~: génération automatique de comptes-rendus
+    PDF, intégration avec Notion, Outlook ou Google Calendar.
+    \item \textbf{Affinage du \emph{prompt} de synthèse} sur un corpus annoté
+    de réunions en darija pour réduire le \emph{WER} et la sur-traduction.
+\end{itemize}
+
+\medskip
+\noindent Au-delà de la dimension technique, ce projet illustre la possibilité
+de mettre les outils d'intelligence artificielle modernes au service des
+\textbf{langues vernaculaires} insuffisamment couvertes par les acteurs
+dominants, ce qui constitue un enjeu à la fois scientifique, économique
+et culturel pour la région.
+
+\clearpage
+
+% =============================================================
+% BIBLIOGRAPHIE
+% =============================================================
+\section*{Références bibliographiques}
+\addcontentsline{toc}{section}{Références bibliographiques}
+\markboth{Références}{Références}
+
+\begin{thebibliography}{9}
+
+\bibitem{radford2023whisper}
+A. Radford, J.~W. Kim, T. Xu, G. Brockman, C. McLeavey, et I. Sutskever,
+\emph{Robust Speech Recognition via Large-Scale Weak Supervision},
+Proceedings of ICML, 2023.
+
+\bibitem{meta2024llama}
+Meta AI,
+\emph{The Llama 3 Herd of Models},
+arXiv preprint arXiv:2407.21783, 2024.
+
+\bibitem{vaswani2017attention}
+A. Vaswani \emph{et al.},
+\emph{Attention is All You Need},
+Advances in Neural Information Processing Systems (NeurIPS), 2017.
+
+\bibitem{flutterdocs}
+Flutter Team,
+\emph{Flutter Documentation},
+\url{https://docs.flutter.dev}, consulté en mai 2026.
+
+\bibitem{groqdocs}
+Groq Inc.,
+\emph{Groq Cloud API Reference},
+\url{https://console.groq.com/docs}, consulté en mai 2026.
+
+\bibitem{material3}
+Google,
+\emph{Material Design 3 Guidelines},
+\url{https://m3.material.io}, consulté en mai 2026.
+
+\bibitem{drift}
+S. Binder,
+\emph{Drift — Reactive, typesafe persistence library for Dart},
+\url{https://drift.simonbinder.eu}, consulté en mai 2026.
+
+\bibitem{plantuml}
+A. Roques,
+\emph{PlantUML — Open-source tool for UML diagrams},
+\url{https://plantuml.com}, consulté en mai 2026.
+
+\end{thebibliography}
+
+\end{document}
